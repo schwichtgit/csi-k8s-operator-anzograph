@@ -3,6 +3,7 @@ kind: ClusterRole
 metadata:
   name: anzograph-operator
 rules:
+# Cluster-scoped resources
 - apiGroups:
   - ""
   resources:
@@ -22,10 +23,44 @@ rules:
   - list
   - watch
   - update
+# AnzoGraph CRD
 - apiGroups:
   - anzograph.clusters.cambridgesemantics.com
   resources:
   - anzographs
   - anzographs/finalizers
+  - anzographs/status
   verbs:
   - '*'
+# Cluster-wide watch/list for resources (needed when WATCH_NAMESPACE="")
+# Actual create/update/delete happens via tenant namespace Roles
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  - services
+  - configmaps
+  - secrets
+  - events
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - apps
+  resources:
+  - statefulsets
+  - deployments
+  - replicasets
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch

@@ -12,7 +12,7 @@
 ## Prerequisites
 
 * Red Hat Openshift Container Platform on Kubernetes, version >= 4.8
-* Kubectl, versions {1.29-1.25}
+* Kubectl, versions {1.29-1.35}
 
 ## AnzoGraph Docker Images Used for Deployment
 When you deploy AnzoGraph cluster using operator, following are the set of images used for actual cluster deployments. We have given reference docker commands to download the latest releases for each of them below.

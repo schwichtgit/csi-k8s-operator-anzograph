@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: anzograph-operator
+
+resources:
+- namespace.yaml
+- role.yaml
+- rolebinding.yaml
+- clusterrolebinding.yaml
+- resources/
+
+# Note: CRD should be installed separately due to size limits
+# Run: kubectl apply --server-side -f deploy/kustomize/base/crd.yaml
+
+labels:
+- pairs:
+    app.kubernetes.io/managed-by: kustomize

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    control-plane: controller-manager
+  name: anzograph-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      control-plane: controller-manager
+  template:
+    metadata:
+      labels:
+        control-plane: controller-manager
+    spec:
+      containers:
+      - args:
+        - --leader-elect
+        command:
+        - /manager
+        env:
+        - name: WATCH_NAMESPACE
+          value: ""
+        - name: RELATED_IMAGE_ANZOGRAPH_DB
+          value: docker.io/cambridgesemantics/anzograph-db:3.3.0-r202509161010-b20250918060755
+        - name: RELATED_IMAGE_ANZOGRAPH_FRONTEND
+          value: docker.io/cambridgesemantics/anzograph-frontend:3.3.0-i202509090053-b20250918060755
+        - name: RELATED_IMAGE_ANZOGRAPH_OPERATOR
+          value: docker.io/cambridgesemantics/anzograph-operator:3.2.5-20250912031008
+        image: docker.io/cambridgesemantics/anzograph-operator:3.2.5-20250912031008
+        imagePullPolicy: Always
+        name: manager
+        securityContext:
+          allowPrivilegeEscalation: false
+      serviceAccountName: anzograph-operator
+      terminationGracePeriodSeconds: 10
