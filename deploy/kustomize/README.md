@@ -4,7 +4,7 @@ This directory contains Kustomize configurations for deploying the AnzoGraph ope
 
 ## Architecture Overview
 
-```
+```plain
 ┌─────────────────────────────────────────┐
 │   anzograph-operator namespace          │
 │                                         │
@@ -50,6 +50,7 @@ kubectl apply --server-side -f deploy/kustomize/base/crd.yaml
 ```
 
 Verify:
+
 ```bash
 kubectl get crd anzographs.anzograph.clusters.cambridgesemantics.com
 ```
@@ -61,19 +62,22 @@ kubectl apply -k deploy/kustomize/operator
 ```
 
 This creates:
+
 - Namespace: `anzograph-operator`
 - Operator deployment (watches all namespaces with `WATCH_NAMESPACE=""`)
 - ServiceAccount, Role, RoleBinding (for leader election)
 - ClusterRole, ClusterRoleBinding (for cluster-wide resource watching)
 
 Verify:
+
 ```bash
 kubectl get pods -n anzograph-operator
 kubectl logs -f deployment/anzograph-operator -n anzograph-operator
 ```
 
 Expected output:
-```
+
+```text
 successfully acquired lease anzograph-operator/8265b555...
 Starting EventSource (Pods, Services, StatefulSets, etc.)
 Starting Controller
@@ -83,16 +87,19 @@ Starting workers
 ### 3. Deploy Tenants
 
 Deploy tenant1:
+
 ```bash
 kubectl apply -k deploy/kustomize/tenants/overlays/tenant1
 ```
 
 Deploy tenant2:
+
 ```bash
 kubectl apply -k deploy/kustomize/tenants/overlays/tenant2
 ```
 
 Verify:
+
 ```bash
 kubectl get anzographs -A
 kubectl get pods -n tenant1
@@ -125,11 +132,13 @@ kubectl apply -k deploy/kustomize/tenants/overlays/tenant3
 ### Option 2: From Scratch
 
 Create directory structure:
+
 ```bash
 mkdir -p deploy/kustomize/tenants/overlays/tenant3/rbac
 ```
 
 Create files:
+
 1. `namespace.yaml` - Define tenant namespace
 2. `anzograph.yaml` - AnzoGraph CR with database configuration
 3. `kustomization.yaml` - Kustomize configuration
@@ -146,11 +155,11 @@ Edit `tenants/overlays/<tenant-name>/anzograph.yaml`:
 ```yaml
 metadata:
   annotations:
-    cambridgesemantics/configStorageInGB: "5"      # Config volume
-    cambridgesemantics/spillStorageInGB: "32"      # Temporary data
-    cambridgesemantics/dataStorageInGB: "100"      # Persistent data
+    cambridgesemantics/configStorageInGB: "5" # Config volume
+    cambridgesemantics/spillStorageInGB: "32" # Temporary data
+    cambridgesemantics/dataStorageInGB: "100" # Persistent data
     cambridgesemantics/retainConfigStorage: "true" # Retain on deletion
-    cambridgesemantics/retainDataStorage: "true"   # Retain on deletion
+    cambridgesemantics/retainDataStorage: "true" # Retain on deletion
 ```
 
 ### Resource Limits
@@ -160,23 +169,24 @@ spec:
   db:
     nodeConfig:
       spec:
-        replicas: 1  # Number of database pods
+        replicas: 1 # Number of database pods
         template:
           spec:
             containers:
-            - name: db
-              resources:
-                limits:
-                  cpu: 8000m     # 8 cores
-                  memory: 8Gi    # 8 GB RAM
-                requests:
-                  cpu: 8000m
-                  memory: 8Gi
+              - name: db
+                resources:
+                  limits:
+                    cpu: 8000m # 8 cores
+                    memory: 8Gi # 8 GB RAM
+                  requests:
+                    cpu: 8000m
+                    memory: 8Gi
 ```
 
 ### Container Images
 
 Current images (Docker Hub):
+
 ```yaml
 - image: docker.io/cambridgesemantics/anzograph-db:3.3.0-r202509161010-b20250918060755
 ```
@@ -316,6 +326,7 @@ kubectl auth can-i create statefulsets \
 **Error**: `metadata.annotations: Too long: may not be more than 262144 bytes`
 
 **Solution**: Use server-side apply:
+
 ```bash
 kubectl apply --server-side -f deploy/kustomize/base/crd.yaml
 ```
@@ -325,6 +336,7 @@ kubectl apply --server-side -f deploy/kustomize/base/crd.yaml
 **Error**: `role.rbac.authorization.k8s.io "anzograph-operator" not found`
 
 **Solution**: Apply updated RBAC:
+
 ```bash
 kubectl apply -k deploy/kustomize/operator
 kubectl rollout restart deployment/anzograph-operator -n anzograph-operator
@@ -335,6 +347,7 @@ kubectl rollout restart deployment/anzograph-operator -n anzograph-operator
 **Error**: `pods is forbidden: cannot list resource "pods" at the cluster scope`
 
 **Solution**: ClusterRole needs cluster-wide read permissions. Verify:
+
 ```bash
 kubectl get clusterrole anzograph-operator -o yaml
 ```
@@ -346,6 +359,7 @@ Should include `get, list, watch` for Pods, Services, ConfigMaps, StatefulSets, 
 **Error**: `serviceaccount "anzograph-operator" not found`
 
 **Solution**: AnzoGraph CRs should NOT specify serviceAccountName. Delete and recreate:
+
 ```bash
 kubectl delete anzograph <name> -n <tenant-namespace>
 kubectl apply -k deploy/kustomize/tenants/overlays/<tenant-name>
@@ -354,6 +368,7 @@ kubectl apply -k deploy/kustomize/tenants/overlays/<tenant-name>
 ### PVCs Not Created
 
 Check storage class:
+
 ```bash
 kubectl get storageclass
 kubectl describe pvc -n <tenant-namespace>
@@ -364,12 +379,14 @@ Ensure cluster has a default storage class or specify one in PVC spec.
 ### Database Won't Start
 
 Check pod logs:
+
 ```bash
 kubectl logs <pod-name> -n <tenant-namespace>
 kubectl describe pod <pod-name> -n <tenant-namespace>
 ```
 
 Common issues:
+
 - Insufficient resources (CPU/memory)
 - PVC not bound
 - License configuration missing
@@ -442,15 +459,17 @@ EOF
 ### Scaling Database Replicas
 
 Edit `anzograph.yaml`:
+
 ```yaml
 spec:
   db:
     nodeConfig:
       spec:
-        replicas: 3  # Increase from 1 to 3
+        replicas: 3 # Increase from 1 to 3
 ```
 
 Apply:
+
 ```bash
 kubectl apply -k deploy/kustomize/tenants/overlays/tenant1
 ```
@@ -459,7 +478,7 @@ kubectl apply -k deploy/kustomize/tenants/overlays/tenant1
 
 ## Files and Directory Structure
 
-```
+```plain
 deploy/kustomize/
 ├── README.md                    # This file
 ├── install-crd.sh               # CRD installation script
@@ -521,5 +540,6 @@ All images are pulled from Docker Hub (public, no authentication needed):
 ## Support
 
 For issues and questions:
+
 - **GitHub**: https://github.com/cambridgesemantics/csi-k8s-operator-anzograph
 - **Documentation**: https://docs.cambridgesemantics.com/
