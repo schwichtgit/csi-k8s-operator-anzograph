@@ -1,0 +1,71 @@
+apiVersion: anzograph.clusters.cambridgesemantics.com/v2
+kind: AnzoGraph
+metadata:
+  name: azg01
+  annotations:
+    cambridgesemantics/configStorageInGB: "5"
+    cambridgesemantics/spillStorageInGB: "32"
+    cambridgesemantics/retainConfigStorage: "true"
+    cambridgesemantics/retainSpillStorage: "false"
+spec:
+  db:
+    nodeConfig:
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app_data: anzograph-data-grpc
+            app_mgmt: anzograph-mgmt-grpc
+        serviceName: anzograph-azg01
+        template:
+          metadata:
+            labels:
+              app_data: anzograph-data-grpc
+              app_mgmt: anzograph-mgmt-grpc
+          spec:
+            containers:
+            - image: docker.io/cambridgesemantics/anzograph-db:3.3.0-r202509161010-b20250918060755
+              name: db
+              resources:
+                limits:
+                  cpu: 8000m
+                  memory: 8Gi
+                requests:
+                  cpu: 8000m
+                  memory: 8Gi
+            securityContext:
+              fsGroup: 1000
+              runAsNonRoot: true
+              runAsUser: 1000
+              seccompProfile:
+                type: RuntimeDefault
+  deployFrontend: false
+  frontend:
+    nodeConfig:
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app_mgmt: anzograph-frontend
+        serviceName: anzograph-azg01
+        template:
+          metadata:
+            labels:
+              app_mgmt: anzograph-frontend
+          spec:
+            containers:
+            - image: docker.io/cambridgesemantics/anzograph-frontend:3.3.0-i202509090053-b20250918060755
+              name: frontend
+              resources:
+                limits:
+                  cpu: 2000m
+                  memory: 4Gi
+                requests:
+                  cpu: 2000m
+                  memory: 4Gi
+            securityContext:
+              fsGroup: 1000
+              runAsNonRoot: true
+              runAsUser: 1000
+              seccompProfile:
+                type: RuntimeDefault

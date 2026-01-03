@@ -1,0 +1,45 @@
+apiVersion: anzograph.clusters.cambridgesemantics.com/v2
+kind: AnzoGraph
+metadata:
+  name: azg-tenant1
+  annotations:
+    cambridgesemantics/configStorageInGB: "5"
+    cambridgesemantics/spillStorageInGB: "32"
+    cambridgesemantics/dataStorageInGB: "100"
+    cambridgesemantics/retainConfigStorage: "true"
+    cambridgesemantics/retainSpillStorage: "false"
+    cambridgesemantics/retainDataStorage: "true"
+spec:
+  db:
+    nodeConfig:
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app_data: anzograph-data-grpc
+            app_mgmt: anzograph-mgmt-grpc
+        serviceName: anzograph-azg-tenant1
+        template:
+          metadata:
+            labels:
+              app_data: anzograph-data-grpc
+              app_mgmt: anzograph-mgmt-grpc
+              tenant: tenant1
+          spec:
+            containers:
+            - image: docker.io/cambridgesemantics/anzograph-db:3.3.0-r202509161010-b20250918060755
+              name: db
+              resources:
+                limits:
+                  cpu: 8000m
+                  memory: 8Gi
+                requests:
+                  cpu: 8000m
+                  memory: 8Gi
+            securityContext:
+              fsGroup: 1000
+              runAsNonRoot: true
+              runAsUser: 1000
+              seccompProfile:
+                type: RuntimeDefault
+  deployFrontend: false
