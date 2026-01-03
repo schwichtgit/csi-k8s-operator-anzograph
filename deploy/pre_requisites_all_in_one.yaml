@@ -87,7 +87,7 @@ rules:
   - services
   - endpoints
   - persistentvolumeclaims
-  - persistentvolume
+  - persistentvolumes
   - events
   - configmaps
   - secrets

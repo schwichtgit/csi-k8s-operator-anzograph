@@ -5,7 +5,7 @@
 ## Prerequisites
 
 * Red Hat Openshift Container Platform on Kubernetes, version >= 4.8
-* Kubectl, versions {1.29-1.25}
+* Kubectl, versions {1.29-1.35}
 * Anzograph Operator Subscription
 
 ## Optional Prerequisites

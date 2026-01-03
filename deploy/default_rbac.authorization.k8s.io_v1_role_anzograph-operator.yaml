@@ -10,7 +10,7 @@ rules:
   - configmaps
   - endpoints
   - events
-  - persistentvolume
+  - persistentvolumes
   - persistentvolumeclaims
   - pods
   - secrets

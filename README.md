@@ -32,8 +32,8 @@ AnzoGraph® DB is the only MPP (massively parallel processing) native graph [OLA
 
 ## Prerequisites
 
-* Kubernetes cluster, versions {1.29-1.25}
-* Kubectl, versions {1.29-1.25}
+* Kubernetes cluster, versions {1.29-1.35}
+* Kubectl, versions {1.29-1.35}
 
 ## Setting up prerequisites
 
